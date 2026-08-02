@@ -1,5 +1,6 @@
 package com.ecommerce.demo.dto;
 
+import com.ecommerce.demo.model.Role;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -29,4 +30,6 @@ public class UserRequest {
 	private String phone;
 
 	private Boolean active;
+
+	private Role role;
 }

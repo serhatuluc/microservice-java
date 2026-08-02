@@ -1,5 +1,6 @@
 package com.ecommerce.demo.dto;
 
+import com.ecommerce.demo.model.Role;
 import com.ecommerce.demo.model.User;
 import java.time.Instant;
 import lombok.Builder;
@@ -15,6 +16,7 @@ public class UserResponse {
 	private String email;
 	private String phone;
 	private boolean active;
+	private Role role;
 	private Instant createdAt;
 	private Instant updatedAt;
 
@@ -26,6 +28,7 @@ public class UserResponse {
 				.email(user.getEmail())
 				.phone(user.getPhone())
 				.active(user.isActive())
+				.role(user.getRole())
 				.createdAt(user.getCreatedAt())
 				.updatedAt(user.getUpdatedAt())
 				.build();

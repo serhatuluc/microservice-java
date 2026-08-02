@@ -4,6 +4,7 @@ import com.ecommerce.demo.dto.UserRequest;
 import com.ecommerce.demo.dto.UserResponse;
 import com.ecommerce.demo.exception.DuplicateResourceException;
 import com.ecommerce.demo.exception.ResourceNotFoundException;
+import com.ecommerce.demo.model.Role;
 import com.ecommerce.demo.model.User;
 import com.ecommerce.demo.repository.UserRepository;
 import java.time.Instant;
@@ -44,6 +45,7 @@ public class UserService {
 				.password(request.getPassword())
 				.phone(request.getPhone())
 				.active(Optional.ofNullable(request.getActive()).orElse(true))
+				.role(Optional.ofNullable(request.getRole()).orElse(Role.CUSTOMER))
 				.createdAt(now)
 				.updatedAt(now)
 				.build();
@@ -113,6 +115,11 @@ public class UserService {
 			user.setActive(request.getActive());
 		} else if (replaceAll) {
 			user.setActive(true);
+		}
+		if (request.getRole() != null) {
+			user.setRole(request.getRole());
+		} else if (replaceAll) {
+			user.setRole(Role.CUSTOMER);
 		}
 	}
 }
