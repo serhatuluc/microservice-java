@@ -28,6 +28,16 @@ public class GlobalExceptionHandler {
 		return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
 	}
 
+	@ExceptionHandler(EmptyCartException.class)
+	public ResponseEntity<Map<String, Object>> handleEmptyCart(EmptyCartException ex) {
+		return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
+	}
+
+	@ExceptionHandler(InvalidOrderStateException.class)
+	public ResponseEntity<Map<String, Object>> handleInvalidOrderState(InvalidOrderStateException ex) {
+		return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
+	}
+
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
 		Map<String, String> fieldErrors = ex.getBindingResult().getFieldErrors().stream()
