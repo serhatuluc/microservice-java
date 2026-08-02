@@ -9,7 +9,6 @@ import com.ecommerce.demo.model.Address;
 import com.ecommerce.demo.model.Role;
 import com.ecommerce.demo.model.User;
 import com.ecommerce.demo.repository.UserRepository;
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +38,6 @@ public class UserService {
 	public UserResponse create(UserRequest request) {
 		ensureEmailAvailable(request.getEmail(), null);
 
-		Instant now = Instant.now();
 		User user = User.builder()
 				.firstName(request.getFirstName())
 				.lastName(request.getLastName())
@@ -48,8 +46,6 @@ public class UserService {
 				.phone(request.getPhone())
 				.active(Optional.ofNullable(request.getActive()).orElse(true))
 				.role(Optional.ofNullable(request.getRole()).orElse(Role.CUSTOMER))
-				.createdAt(now)
-				.updatedAt(now)
 				.build();
 
 		replaceAddresses(user, request.getAddresses());
@@ -62,9 +58,8 @@ public class UserService {
 		ensureEmailAvailable(request.getEmail(), id);
 
 		applyRequest(user, request, true);
-		user.setUpdatedAt(Instant.now());
 		replaceAddresses(user, request.getAddresses());
-		return UserResponse.from(userRepository.save(user));
+		return UserResponse.from(userRepository.saveAndFlush(user));
 	}
 
 	public UserResponse patch(Long id, UserRequest request) {
@@ -74,9 +69,8 @@ public class UserService {
 				.ifPresent(email -> ensureEmailAvailable(email, id));
 
 		applyRequest(user, request, false);
-		user.setUpdatedAt(Instant.now());
 		replaceAddresses(user, request.getAddresses());
-		return UserResponse.from(userRepository.save(user));
+		return UserResponse.from(userRepository.saveAndFlush(user));
 	}
 
 	public void delete(Long id) {
