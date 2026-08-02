@@ -5,27 +5,30 @@ import com.ecommerce.demo.dto.UserResponse;
 import com.ecommerce.demo.exception.DuplicateResourceException;
 import com.ecommerce.demo.exception.ResourceNotFoundException;
 import com.ecommerce.demo.model.User;
+import com.ecommerce.demo.repository.UserRepository;
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class UserService {
 
-	private final ConcurrentHashMap<Long, User> users = new ConcurrentHashMap<>();
-	private final AtomicLong idSequence = new AtomicLong(1);
+	private final UserRepository userRepository;
 
+	@Transactional(readOnly = true)
 	public List<UserResponse> findAll() {
-		return users.values().stream()
-				.sorted(Comparator.comparing(User::getId))
+		return userRepository.findAll(Sort.by("id")).stream()
 				.map(UserResponse::from)
 				.toList();
 	}
 
+	@Transactional(readOnly = true)
 	public UserResponse findById(Long id) {
 		return UserResponse.from(getUserOrThrow(id));
 	}
@@ -35,7 +38,6 @@ public class UserService {
 
 		Instant now = Instant.now();
 		User user = User.builder()
-				.id(idSequence.getAndIncrement())
 				.firstName(request.getFirstName())
 				.lastName(request.getLastName())
 				.email(request.getEmail())
@@ -46,8 +48,7 @@ public class UserService {
 				.updatedAt(now)
 				.build();
 
-		users.put(user.getId(), user);
-		return UserResponse.from(user);
+		return UserResponse.from(userRepository.save(user));
 	}
 
 	public UserResponse update(Long id, UserRequest request) {
@@ -56,7 +57,7 @@ public class UserService {
 
 		applyRequest(user, request, true);
 		user.setUpdatedAt(Instant.now());
-		return UserResponse.from(user);
+		return UserResponse.from(userRepository.save(user));
 	}
 
 	public UserResponse patch(Long id, UserRequest request) {
@@ -67,23 +68,25 @@ public class UserService {
 
 		applyRequest(user, request, false);
 		user.setUpdatedAt(Instant.now());
-		return UserResponse.from(user);
+		return UserResponse.from(userRepository.save(user));
 	}
 
 	public void delete(Long id) {
-		Optional.ofNullable(users.remove(id))
-				.orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
+		if (!userRepository.existsById(id)) {
+			throw new ResourceNotFoundException("User not found with id: " + id);
+		}
+		userRepository.deleteById(id);
 	}
 
 	private User getUserOrThrow(Long id) {
-		return Optional.ofNullable(users.get(id))
+		return userRepository.findById(id)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + id));
 	}
 
 	private void ensureEmailAvailable(String email, Long currentUserId) {
-		boolean taken = users.values().stream()
-				.filter(user -> user.getEmail().equalsIgnoreCase(email))
-				.anyMatch(user -> currentUserId == null || !user.getId().equals(currentUserId));
+		boolean taken = currentUserId == null
+				? userRepository.existsByEmailIgnoreCase(email)
+				: userRepository.existsByEmailIgnoreCaseAndIdNot(email, currentUserId);
 
 		if (taken) {
 			throw new DuplicateResourceException("Email already in use: " + email);
