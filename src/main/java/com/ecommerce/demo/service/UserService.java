@@ -1,9 +1,11 @@
 package com.ecommerce.demo.service;
 
+import com.ecommerce.demo.dto.AddressRequest;
 import com.ecommerce.demo.dto.UserRequest;
 import com.ecommerce.demo.dto.UserResponse;
 import com.ecommerce.demo.exception.DuplicateResourceException;
 import com.ecommerce.demo.exception.ResourceNotFoundException;
+import com.ecommerce.demo.model.Address;
 import com.ecommerce.demo.model.Role;
 import com.ecommerce.demo.model.User;
 import com.ecommerce.demo.repository.UserRepository;
@@ -50,6 +52,8 @@ public class UserService {
 				.updatedAt(now)
 				.build();
 
+		replaceAddresses(user, request.getAddresses());
+
 		return UserResponse.from(userRepository.save(user));
 	}
 
@@ -59,6 +63,7 @@ public class UserService {
 
 		applyRequest(user, request, true);
 		user.setUpdatedAt(Instant.now());
+		replaceAddresses(user, request.getAddresses());
 		return UserResponse.from(userRepository.save(user));
 	}
 
@@ -70,6 +75,7 @@ public class UserService {
 
 		applyRequest(user, request, false);
 		user.setUpdatedAt(Instant.now());
+		replaceAddresses(user, request.getAddresses());
 		return UserResponse.from(userRepository.save(user));
 	}
 
@@ -121,5 +127,23 @@ public class UserService {
 		} else if (replaceAll) {
 			user.setRole(Role.CUSTOMER);
 		}
+	}
+
+	private void replaceAddresses(User user, List<AddressRequest> addressRequests) {
+		if (addressRequests == null) {
+			return;
+		}
+
+		user.getAddresses().clear();
+		addressRequests.stream()
+				.map(addressRequest -> Address.builder()
+						.street(addressRequest.getStreet())
+						.city(addressRequest.getCity())
+						.state(addressRequest.getState())
+						.postalCode(addressRequest.getPostalCode())
+						.country(addressRequest.getCountry())
+						.user(user)
+						.build())
+				.forEach(user.getAddresses()::add);
 	}
 }

@@ -3,6 +3,7 @@ package com.ecommerce.demo.dto;
 import com.ecommerce.demo.model.Role;
 import com.ecommerce.demo.model.User;
 import java.time.Instant;
+import java.util.List;
 import lombok.Builder;
 import lombok.Data;
 
@@ -17,6 +18,7 @@ public class UserResponse {
 	private String phone;
 	private boolean active;
 	private Role role;
+	private List<AddressResponse> addresses;
 	private Instant createdAt;
 	private Instant updatedAt;
 
@@ -29,6 +31,7 @@ public class UserResponse {
 				.phone(user.getPhone())
 				.active(user.isActive())
 				.role(user.getRole())
+				.addresses(user.getAddresses().stream().map(AddressResponse::from).toList())
 				.createdAt(user.getCreatedAt())
 				.updatedAt(user.getUpdatedAt())
 				.build();

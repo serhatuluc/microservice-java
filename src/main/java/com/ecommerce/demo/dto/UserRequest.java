@@ -1,9 +1,11 @@
 package com.ecommerce.demo.dto;
 
 import com.ecommerce.demo.model.Role;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import lombok.Data;
 
 @Data
@@ -32,4 +34,7 @@ public class UserRequest {
 	private Boolean active;
 
 	private Role role;
+
+	@Valid
+	private List<AddressRequest> addresses;
 }
